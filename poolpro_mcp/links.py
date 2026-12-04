@@ -20,7 +20,7 @@ APP = {
     "repo": "https://github.com/andronaft/poolpro-mcp",
 }
 # What the app does beyond this server, as plain facts (no offer, no price): from my_space/src/apps.json.
-IN_APP = ["Cost of every dose and your chemical spend over the last 30 days", "Doses listed in the order to add them"]
+IN_APP = ["Cost of every dose and your chemical spend over the last 30 days"]
 
 
 def _utm(path: str, content: str) -> str:

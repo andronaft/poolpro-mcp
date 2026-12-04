@@ -20,6 +20,11 @@ from .links import AppLinks, WEBSITE_URL, app_links
 
 MAX_VOLUME = 10_000_000  # litres or gallons: far above any pool, low enough that no call can strain the server
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+
+def _ro(title: str) -> ToolAnnotations:
+    """READ_ONLY with the tool's title: directories (Claude's) read annotations.title."""
+    return READ_ONLY.model_copy(update={"title": title})
 SAFETY = ("Pool chemicals are hazardous. Add one chemical at a time to the pool water with the pump running, never "
           "mix chlorine and acid (it releases chlorine gas), always add chemical to water and never water to "
           "chemical, wear gloves and eye protection, and follow the product label. Doses are estimates: add in "
@@ -124,7 +129,7 @@ def _temp_c(temperature: float | None, units: str) -> float | None:
     return (temperature - 32) * 5 / 9 if units == "us" else temperature
 
 
-@server.tool(title="Pool chemical doses from a water test", annotations=READ_ONLY)
+@server.tool(title="Pool chemical doses from a water test", annotations=_ro("Pool chemical doses from a water test"))
 def plan_pool_chemical_doses(
     pool_volume: float = Field(gt=0, le=MAX_VOLUME, allow_inf_nan=False,
                                description="Pool volume in US gallons (units=us) or litres (units=metric)"),
@@ -249,7 +254,7 @@ class BalanceResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Pool water balance: CSI and LSI", annotations=READ_ONLY)
+@server.tool(title="Pool water balance: CSI and LSI", annotations=_ro("Pool water balance: CSI and LSI"))
 def calculate_pool_water_balance(
     ph: float = Field(ge=4, le=11, allow_inf_nan=False),
     total_alkalinity: float = Field(ge=0, le=1000, allow_inf_nan=False, description="TA, ppm"),
@@ -318,7 +323,7 @@ def _range(r: c.Range) -> RangeOut:
     return RangeOut(minimum=r.min, ideal_low=r.ideal_low, ideal_high=r.ideal_high, maximum=r.max)
 
 
-@server.tool(title="Free chlorine level for your CYA and ideal pool levels", annotations=READ_ONLY)
+@server.tool(title="Free chlorine level for your CYA and ideal pool levels", annotations=_ro("Free chlorine level for your CYA and ideal pool levels"))
 def get_pool_chlorine_targets(
     cyanuric_acid: float = Field(ge=0, le=500, allow_inf_nan=False, description="CYA (stabilizer), ppm"),
     sanitizer: Sanitizer = "liquid",
@@ -359,7 +364,7 @@ class VolumeResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Pool volume in gallons or litres from its shape", annotations=READ_ONLY)
+@server.tool(title="Pool volume in gallons or litres from its shape", annotations=_ro("Pool volume in gallons or litres from its shape"))
 def calculate_pool_volume(
     shape: Literal["rectangle", "round", "oval"] = Field(description="Freeform or kidney: use the closest shape"),
     length: float = Field(gt=0, le=1000, allow_inf_nan=False, description="Length, or the diameter of a round pool"),
