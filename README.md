@@ -1,5 +1,7 @@
 # poolpro-mcp
 
+[![poolpro-mcp MCP server](https://glama.ai/mcp/servers/andronaft/poolpro-mcp/badges/score.svg)](https://glama.ai/mcp/servers/andronaft/poolpro-mcp)
+
 Pool chemistry as an MCP server: how much liquid chlorine, bleach, cal-hypo, dichlor, trichlor, muriatic acid, dry
 acid, soda ash, borax, baking soda, calcium chloride, stabilizer (CYA) and pool salt to add after a water test, for the
 strength on your own label and in the order to add them; the free chlorine level your CYA needs (TFP's FC/CYA chart,
@@ -74,6 +76,11 @@ and 31.45 % muriatic acid?"* or *"How much chlorine should I keep at CYA 70 with
 Doses are estimates from average chemistry: add in portions, let the pump circulate, and retest. Pool chemicals are
 hazardous: never mix chlorine and acid (chlorine gas), add one chemical at a time, always chemical into water, wear
 gloves and eye protection, and follow the label.
+
+## Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/andronaft/poolpro-mcp). There you can see its tools and quality score and call them in the browser
+with [MCP Inspector](https://glama.ai/mcp/inspector) before you install anything.
 
 ## Run and test
 
