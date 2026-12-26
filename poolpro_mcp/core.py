@@ -427,6 +427,11 @@ class Plan:
     cya_used: float
 
 
+# Above this much free chlorine the phenol red pH test reads higher than the water is, and acid goes in that the pool
+# does not need. Taylor's Pool & Spa Water Chemistry booklet as quoted in TFP's wiki, "PH" (read 2026-12-13).
+PH_TEST_FC_LIMIT = 10.0
+
+
 def make_plan(reading: dict[str, float], litres: float, surface: str, sanitizer: str, targets: Targets,
               products: dict[str, Product], slam: bool = False, fill_ch: float = 0,
               standard: Standard = Standard("tfp"), chlorine_age_days: float | None = None,
@@ -472,6 +477,7 @@ def make_plan(reading: dict[str, float], litres: float, surface: str, sanitizer:
     # Acid/base: TA first, then pH on the water baking soda leaves
     ph0, ta0 = r("ph"), r("ta")
     ph_after, ta_after = ph0, ta0
+    ph_suspect = ph0 is not None and ph0 > standard.ph.ideal_high and (r("fc") or 0) > PH_TEST_FC_LIMIT
     if ph0 is not None and ta0 is not None:
         w = Water.from_test(ph0, ta0, r("cya") or 0, r("borates") or 0)
         if ta0 < standard.ta.min and targets.ta > ta0:
@@ -488,6 +494,8 @@ def make_plan(reading: dict[str, float], litres: float, surface: str, sanitizer:
             after = w.add_acid(mmol)
             amount = mmol * litres / p.acid_molar if p.kind == "muriatic_acid" else grams(mmol * Mw.nahso4) / share(p)
             effects = [f"TA ≈ {_ri(after.ta_ppm)} after"]
+            if ph_suspect:
+                effects.insert(0, "Retest pH first: above 10 ppm FC the test reads high")
             if p.kind == "dry_acid" and (surface == "plaster" or sanitizer == "swg"):
                 effects.append("TFP advises muriatic over dry acid here: sulfates can harm plaster and SWG metal")
             doses.append(Dose("acid", p, amount, "ph", ph, target, effects))
@@ -512,6 +520,14 @@ def make_plan(reading: dict[str, float], litres: float, surface: str, sanitizer:
     elif ph0 is not None and (ph0 > standard.ph.ideal_high or ph0 < standard.ph.min):
         advice.append(Advice("warn", "Enter TA to dose pH",
                              "How much acid or base pH needs depends on total alkalinity."))
+
+    if ph_suspect:
+        acid = any(d.role == "acid" for d in doses)
+        advice.append(Advice("bad" if acid else "warn", f"pH may read too high at FC {_ppm(r('fc'))}",
+                             "Above 10 ppm of chlorine the pH drop test (phenol red) turns darker and reads higher "
+                             "than the water really is, so acid can go in that the pool does not need. At FC 10–15, "
+                             "repeat the test and read the colour within 10–15 seconds. Above that, wait until FC is "
+                             "under 10 and test pH again before adding acid."))
 
     temp = r("temp_c") if r("temp_c") is not None else DEFAULT_TEMP_C
 
