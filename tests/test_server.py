@@ -74,6 +74,16 @@ class Tools(unittest.TestCase):
             self.assertAlmostEqual(d["amount_us"], want, delta=tol, msg=(kind, strength))
         self.assertTrue(any(e.startswith("CYA +") for e in self.chlorine("dichlor")["effects"]))
 
+    def test_high_ph_read_at_high_chlorine(self):
+        # The app's dosing.dart phTestFcLimit: above 10 ppm FC the pH test reads falsely high, said before any acid.
+        args = {"pool_volume": 15000, "ph": 8.2, "total_alkalinity": 90, "cyanuric_acid": 40}
+        ok, r = call("plan_pool_chemical_doses", {**args, "free_chlorine": 18})
+        self.assertTrue(ok, r)
+        self.assertTrue(dose(r, "acid")["effects"][0].startswith("Retest pH first"), dose(r, "acid"))
+        self.assertIn(("bad", "pH may read too high at FC 18"), [(a["severity"], a["title"]) for a in r["advice"]])
+        ok, r = call("plan_pool_chemical_doses", {**args, "free_chlorine": 10})
+        self.assertFalse(any("too high" in a["title"] for a in r["advice"]))
+
     def test_ph_doses(self):
         # dose_reference "pH in 10,000 gal, TA 60": muriatic 31.45 % pH 8.0 → 7.5: 8.9 fl oz (±25 %);
         # soda ash 7.0 → 7.5: 23 oz; borax: 46 oz.
